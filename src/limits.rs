@@ -11,7 +11,7 @@ pub const COMMON_PATTERNS: &[&str] = &[
     r"(?i)exceeded your current quota",
     r"(?i)resource_exhausted",
     r"(?i)too many requests",
-    r"(?i)\byou(?:'re| are|'ve run| have run| ran) out of (?:credits|tokens|usage)\b",
+    r"(?i)\b(?:you(?:['’]re| are|['’]ve run| have run| ran)|your account is) out of (?:credits|tokens|usage)\b",
     r"(?i)(?:weekly|daily|monthly) limit",
     r"(?i)\b(?:(?:error|status|code|http)(?:\s+code)?\W{0,3}|http/[\d.]+\s+)429\b",
 ];
@@ -287,11 +287,14 @@ mod tests {
         }
         for (text, exit) in [
             ("You're out of credits.", ExitStatus::Failed),
+            ("You’re out of credits.", ExitStatus::Failed),
+            ("Your account is out of credits.", ExitStatus::Failed),
             (
                 "You have run out of usage for this month.",
                 ExitStatus::Failed,
             ),
             ("You've run out of tokens.", ExitStatus::Ok),
+            ("You’ve run out of tokens.", ExitStatus::Ok),
         ] {
             assert!(m.hit(text, exit, text.len() as u64), "{text}");
         }
