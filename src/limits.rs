@@ -57,7 +57,7 @@ impl Matcher {
         let window_start = context.len() - window.len();
         re(
             &ACCOUNT_EXHAUSTION,
-            r"(?i)\b(?:you(?:['’]re| are|['’]ve run| have run| ran)|your account is) (out of (?:credits|tokens|usage))\b",
+            r"(?i)\b(?:you(?:['’]re| are(?: all)?|['’]ve run| have run| ran)|your (?:account|workspace) is) (out of (?:credits|tokens|usage))\b",
         )
         .is_some_and(|pattern| {
             pattern.captures_iter(context).any(|captures| {
@@ -300,6 +300,7 @@ mod tests {
         for reply in [
             "Added a usage limit to each API key. Tests pass.",
             "Show a banner when the team is out of credits. Tests pass.",
+            "The workspace is out of credits.",
             "The editor no longer runs out of tokens on long files. Tests pass.",
             "You are out of tokenstore keys.",
         ] {
@@ -309,6 +310,8 @@ mod tests {
             ("You're out of credits.", ExitStatus::Failed),
             ("You’re out of credits.", ExitStatus::Failed),
             ("Your account is out of credits.", ExitStatus::Failed),
+            ("Your workspace is out of credits.", ExitStatus::Failed),
+            ("You are all out of credits.", ExitStatus::Failed),
             (
                 "You have run out of usage for this month.",
                 ExitStatus::Failed,
@@ -333,6 +336,8 @@ mod tests {
             "You're out of credits.",
             "You’re out of credits.",
             "Your account is out of credits.",
+            "Your workspace is out of credits.",
+            "You are all out of credits.",
         ] {
             let reply = format!("{warning}\n{padding}");
             assert!(
